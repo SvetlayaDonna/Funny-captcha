@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F3TailWeb</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f8ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 350px;
+        }
+        .logo {
+            font-size: 28px;
+            color: #00b8d9;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .logo span {
+            background-color: #00b8d9;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-right: 4px;
+        }
+        h1 {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .captcha {
+            background-color: #fafafa;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            margin-bottom: 20px;
+        }
+        .captcha input {
+            margin-right: 10px;
+            width: 20px;
+            height: 20px;
+        }
+        .captcha label {
+            font-size: 16px;
+            color: #333;
+        }
+        .login-button {
+            background-color: #a5d8ff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 16px;
+            width: 100%;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        #modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        #modal.show {
+            opacity: 1;
+        }
+        .modal-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            width: 400px;
+            text-align: left;
+            transform: scale(0.9);
+            opacity: 0;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+        #modal.show .modal-content {
+            transform: scale(1);
+            opacity: 1;
+        }
+        .modal-content h2 {
+            margin-top: 0;
+        }
+        .option {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        .option:hover {
+            background-color: #f9f9f9;
+        }
+        .option-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .close {
+            float: right;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        /* Стили для опции 1: Вход по улыбке (Sberbank style) */
+        .camera-placeholder {
+            width: 100%;
+            height: 200px;
+            background-color: #eee;
+            border: 2px dashed #ccc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 18px;
+            color: #666;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+        .camera-placeholder video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .caption {
+            margin-top: 10px;
+            font-size: 16px;
+            color: #ff0000;
+            text-align: center;
+            font-weight: bold;
+        }
+        .smile-button {
+            background-color: #00a550; /* Зеленый как у Сбера */
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        /* Стили для опции 2: Госуслуги */
+        .permissions-list {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 10px;
+        }
+        .permissions-list li {
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+        }
+        .permissions-list input {
+            margin-right: 10px;
+        }
+        .allow-button {
+            background-color: #007bff; /* Синий как у Госуслуг */
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        /* Стили для опции 3: Мессенджер MAX */
+        .app-install {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .app-icon {
+            width: 60px;
+            height: 60px;
+            background-color: #ddd;
+            border-radius: 12px;
+            margin-right: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            color: #fff;
+            background: linear-gradient(to bottom, #2196f3, #0d47a1); /* Синий градиент */
+        }
+        .app-info {
+            flex: 1;
+        }
+        .app-name {
+            font-weight: bold;
+        }
+        .install-button {
+            background-color: #34a853; /* Зеленый как Google Play Install */
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+        }
+        .gosuslugi-logo {
+            width: 200px;
+            height: auto;
+            display: block;
+            margin: 0 auto 10px;
+        }
+
+        /* Кастомное модальное окно для установки */
+        #installModal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 1001; /* Поверх основного модала */
+        }
+        #installModal.show {
+            opacity: 1;
+        }
+        .install-modal-content {
+            background-color: white;
+            padding: 40px;
+            border-radius: 12px;
+            width: 500px; /* Увеличенный размер */
+            text-align: center;
+            transform: scale(0.9);
+            opacity: 0;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+        }
+        #installModal.show .install-modal-content {
+            transform: scale(1);
+            opacity: 1;
+        }
+        .install-message {
+            font-size: 24px; /* Увеличенный шрифт */
+            font-family: 'Georgia', serif; /* Более красивый шрифт (можно изменить на другой) */
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        .install-close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            cursor: pointer;
+            font-size: 28px;
+            color: #aaa;
+        }
+        .install-close:hover {
+            color: #666;
+        }
+        .install-emoji {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        /* Общие стили для кастомных уведомлений */
+        .custom-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 1001;
+        }
+        .custom-modal.show {
+            opacity: 1;
+        }
+        .custom-modal-content {
+            background-color: white;
+            padding: 40px;
+            border-radius: 12px;
+            width: 500px;
+            text-align: center;
+            transform: scale(0.9);
+            opacity: 0;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+            position: relative;
+        }
+        .custom-modal.show .custom-modal-content {
+            transform: scale(1);
+            opacity: 1;
+        }
+        .custom-message {
+            font-size: 24px;
+            font-family: 'Georgia', serif;
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        .custom-close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            cursor: pointer;
+            font-size: 28px;
+            color: #aaa;
+        }
+        .custom-close:hover {
+            color: #666;
+        }
+        .custom-emoji {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo"><span>F3</span>TAIL</div>
+        <h1>Вход</h1>
+        <div class="subtitle">Авторизуйтесь, чтобы войти в систему.</div>
+        <div class="captcha">
+            <input type="checkbox" id="captcha" onclick="if(this.checked) showModal();">
+            <label for="captcha">Я не робот</label>
+        </div>
+        <button class="login-button" disabled>Войти</button>
+    </div>
+
+    <div id="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2>Выберите способ прохождения капчи</h2>
+            <div class="option" onclick="handleOption(1)">
+                <div class="option-title">По улыбке:</div>
+                <div class="camera-placeholder" id="cameraPlaceholder">
+                    Посмотрите в камеру и улыбнитесь 😊
+                    <video id="video" autoplay playsinline style="display: none;"></video>
+                </div>
+                <div id="caption" class="caption" style="display: none;">Вы выглядите грустно, улыбайтесь ширше :)))</div>
+                <button class="smile-button" onclick="event.stopPropagation(); requestCameraAccess()">Улыбнуться</button>
+            </div>
+            <div class="option" onclick="handleOption(2)">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/f/f8/Gosuslugi.png" alt="Госуслуги" class="gosuslugi-logo">
+                <ul class="permissions-list">
+                    <li><input type="checkbox" checked disabled>Доступ к паспортным данным</li>
+                    <li><input type="checkbox" checked disabled>Доступ к e-mail и телефону</li>
+                    <li><input type="checkbox" checked disabled>Доступ к истории платежей</li>
+                    <li><input type="checkbox" checked disabled>Доступ к медицинским данным</li>
+                    <li><input type="checkbox" checked disabled>Доступ к местоположению</li>
+                </ul>
+                <button class="allow-button" onclick="event.stopPropagation(); window.location.href = 'https://esia.gosuslugi.ru/login/';">Войти через Госуслуги (ЕСИА)</button>
+            </div>
+            <div class="option" onclick="handleOption(3)">
+                <div class="option-title">Установить мессенджер MAX</div>
+                <div class="app-install">
+                    <div class="app-icon">MAX</div>
+                    <div class="app-info">
+                        <div class="app-name">Мессенджер MAX</div>
+                        <div>Общение, звонки, сервисы</div>
+                    </div>
+                </div>
+                <button class="install-button" onclick="event.stopPropagation(); showInstallModal()">Установить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Кастомное модальное окно для установки -->
+    <div id="installModal" class="custom-modal">
+        <div class="custom-modal-content">
+            <span class="custom-close" onclick="closeInstallModal()">&times;</span>
+            <div class="custom-emoji">📱</div>
+            <div class="custom-message">Товарищ майор выехал для персональной установки мессенджера MAX...</div>
+        </div>
+    </div>
+
+    <!-- Кастомное модальное окно для ошибки камеры -->
+    <div id="cameraErrorModal" class="custom-modal">
+        <div class="custom-modal-content">
+            <span class="custom-close" onclick="closeCameraErrorModal()">&times;</span>
+            <div class="custom-emoji">📹</div>
+            <div class="custom-message">Нужно разрешить доступ к веб-камере.</div>
+        </div>
+    </div>
+
+    <!-- Кастомное модальное окно для не найденной улыбки -->
+    <div id="smileErrorModal" class="custom-modal">
+        <div class="custom-modal-content">
+            <span class="custom-close" onclick="closeSmileErrorModal()">&times;</span>
+            <div class="custom-emoji">😊</div>
+            <div class="custom-message">Улыбка не обнаружена! Попробуйте ещё раз.</div>
+        </div>
+    </div>
+
+    <script>
+        let stream = null;
+
+        function showModal() {
+            const modal = document.getElementById('modal');
+            modal.style.display = 'flex';
+            setTimeout(() => {
+                modal.classList.add('show');
+            }, 10);
+        }
+        function closeModal() {
+            const modal = document.getElementById('modal');
+            modal.classList.remove('show');
+            setTimeout(() => {
+                modal.style.display = 'none';
+                document.getElementById('captcha').checked = false;
+                stopCamera();
+            }, 300);
+        }
+        function handleOption(option) {
+            // Для клика на опцию целиком - ничего
+        }
+        async function requestCameraAccess() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                const video = document.getElementById('video');
+                const placeholder = document.getElementById('cameraPlaceholder');
+                placeholder.innerHTML = ''; // Очищаем содержимое плейсхолдера
+                placeholder.appendChild(video); // Добавляем видео обратно, если нужно
+                video.srcObject = stream;
+                video.onloadedmetadata = () => {
+                    video.play();
+                    video.style.display = 'block';
+                    document.getElementById('caption').style.display = 'block';
+                    // Для шутки - через 3 секунды успех
+                    setTimeout(() => {
+                        showSmileErrorModal();
+                        closeModal();
+                    }, 3000);
+                };
+            } catch (error) {
+                showCameraErrorModal();
+            }
+        }
+        function stopCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+            const video = document.getElementById('video');
+            video.srcObject = null;
+            video.style.display = 'none';
+            const placeholder = document.getElementById('cameraPlaceholder');
+            placeholder.innerHTML = 'Посмотрите в камеру и улыбнитесь 😊';
+            placeholder.appendChild(video); // Возвращаем видео в плейсхолдер
+            document.getElementById('caption').style.display = 'none';
+        }
+
+        // Функции для кастомных модалов
+        function showInstallModal() {
+            const installModal = document.getElementById('installModal');
+            installModal.style.display = 'flex';
+            setTimeout(() => {
+                installModal.classList.add('show');
+            }, 10);
+        }
+        function closeInstallModal() {
+            const installModal = document.getElementById('installModal');
+            installModal.classList.remove('show');
+            setTimeout(() => {
+                installModal.style.display = 'none';
+                closeModal();
+            }, 300);
+        }
+
+        function showCameraErrorModal() {
+            const cameraErrorModal = document.getElementById('cameraErrorModal');
+            cameraErrorModal.style.display = 'flex';
+            setTimeout(() => {
+                cameraErrorModal.classList.add('show');
+            }, 10);
+        }
+        function closeCameraErrorModal() {
+            const cameraErrorModal = document.getElementById('cameraErrorModal');
+            cameraErrorModal.classList.remove('show');
+            setTimeout(() => {
+                cameraErrorModal.style.display = 'none';
+                closeModal();
+            }, 300);
+        }
+
+        function showSmileErrorModal() {
+            const smileErrorModal = document.getElementById('smileErrorModal');
+            smileErrorModal.style.display = 'flex';
+            setTimeout(() => {
+                smileErrorModal.classList.add('show');
+            }, 10);
+        }
+        function closeSmileErrorModal() {
+            const smileErrorModal = document.getElementById('smileErrorModal');
+            smileErrorModal.classList.remove('show');
+            setTimeout(() => {
+                smileErrorModal.style.display = 'none';
+                closeModal();
+            }, 300);
+        }
+    </script>
+</body>
+</html>
